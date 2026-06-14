@@ -31,7 +31,7 @@
 
 ## 下载安装
 
-从 [Releases](https://github.com/ianho7/dmm-download-helper/releases) 页面下载最新版本：
+从 [Releases](https://github.com/LiaBrio/fanza-download-desktop/releases) 页面下载最新版本：
 
 | 平台 | 文件 |
 | :--- | :--- |

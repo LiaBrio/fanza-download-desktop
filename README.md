@@ -31,7 +31,7 @@
 
 ## Download
 
-Download the latest release from the [Releases](https://github.com/ianho7/dmm-download-helper/releases) page:
+Download the latest release from the [Releases](https://github.com/LiaBrio/fanza-download-desktop/releases) page:
 
 | Platform | File |
 | :--- | :--- |

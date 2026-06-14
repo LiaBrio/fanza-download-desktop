@@ -31,7 +31,7 @@
 
 ## ダウンロード
 
-[Releases](https://github.com/ianho7/dmm-download-helper/releases)ページから最新版をダウンロード：
+[Releases](https://github.com/LiaBrio/fanza-download-desktop/releases)ページから最新版をダウンロード：
 
 | プラットフォーム | ファイル |
 | :--- | :--- |
