@@ -6,6 +6,18 @@ const { spawn } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { app, BrowserWindow, ipcMain, session, dialog, shell } = require('electron');
 
+// ─── Container / Headless (kiosk) Support ────────────────────────────────────
+// When running inside Docker on a headless server (e.g. fnOS) the app is
+// launched under a virtual display (Xvfb) as root, so Chromium's sandbox must
+// be disabled and GPU turned off. Gated on DMM_HELPER_KIOSK so desktop
+// (macOS/Windows) behaviour is unchanged.
+const IS_KIOSK = process.env.DMM_HELPER_KIOSK === '1';
+if (IS_KIOSK) {
+  app.commandLine.appendSwitch('no-sandbox');
+  app.commandLine.appendSwitch('disable-gpu');
+  app.commandLine.appendSwitch('disable-dev-shm-usage');
+}
+
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const BROWSER_PARTITION = 'persist:dmm-helper-browser';
@@ -590,6 +602,13 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
+  // In container/kiosk mode keep the app alive and rebuild the main window,
+  // so the noVNC desktop never goes blank and the container stays running
+  // even if the user accidentally closes the window.
+  if (IS_KIOSK) {
+    createMainWindow();
+    return;
+  }
   if (process.platform !== 'darwin') {
     app.quit();
   }

@@ -1,0 +1,32 @@
+# DMM Download Helper - 飞牛(fnOS)部署
+# 用法:
+#   1) cp docker/.env.example .env  并按需修改
+#   2) docker compose build
+#   3) docker compose up -d
+#   4) 浏览器打开 http://<飞牛IP>:6080/vnc.html
+services:
+  dmm-download-helper:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: dmm-download-helper:latest
+    container_name: dmm-download-helper
+    ports:
+      - "6080:6080"                       # noVNC 网页远程桌面
+    volumes:
+      # 把容器内下载目录映射到飞牛存储池的实际路径(见 .env 的 DOWNLOAD_HOST_PATH)
+      - "${DOWNLOAD_HOST_PATH:-./downloads}:/downloads"
+    environment:
+      - DOWNLOAD_DIR=/downloads
+      # 访问日本 DMM 的上游代理(必填),见 .env 的 PROXY;为空则无法打开 DMM
+      - DMM_HELPER_UPSTREAM_PROXY=${PROXY:-}
+      - DMM_HELPER_DECRYPTION_ENGINE=SHAKA_PACKAGER
+      # 容器模式:启用 no-sandbox 及关窗自动重建主窗口(避免误关后 noVNC 空白)
+      - DMM_HELPER_KIOSK=1
+      # noVNC 登录密码(留空=无密码,勿暴露公网)
+      - VNC_PASSWORD=${VNC_PASSWORD:-}
+      - SCREEN_RESOLUTION=${SCREEN_RESOLUTION:-1440x900x24}
+    shm_size: "1gb"                        # Chromium 需要较大 /dev/shm,避免渲染崩溃
+    restart: unless-stopped
+    # 如需用宿主本机代理(方案 C),取消下面注释并把 PROXY 设为 http://127.0.0.1:端口
+    # network_mode: host
